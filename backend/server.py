@@ -384,28 +384,28 @@ Réponds au format JSON:
 async def geocode_address(address: str, city: str):
     """Convertir une adresse en coordonnées"""
     try:
-        full_address = f"{address}, {city}, Côte d'Ivoire"
-        result = gmaps.geocode(full_address)
-        
-        if not result:
-            raise HTTPException(status_code=404, detail="Adresse non trouvée")
-        
-        location = result[0]['geometry']['location']
-        formatted_address = result[0]['formatted_address']
-        
-        return {
-            "latitude": location['lat'],
-            "longitude": location['lng'],
-            "formatted_address": formatted_address
-        }
+        if gmaps:
+            full_address = f"{address}, {city}, Côte d'Ivoire"
+            result = gmaps.geocode(full_address)
+            
+            if result:
+                location = result[0]['geometry']['location']
+                formatted_address = result[0]['formatted_address']
+                
+                return {
+                    "latitude": location['lat'],
+                    "longitude": location['lng'],
+                    "formatted_address": formatted_address
+                }
     except Exception as e:
         logging.error(f"Erreur geocoding: {e}")
-        # Fallback avec coordonnées par défaut d'Abidjan
-        return {
-            "latitude": 5.345317,
-            "longitude": -4.024429,
-            "formatted_address": f"{address}, {city}"
-        }
+    
+    # Fallback avec coordonnées par défaut d'Abidjan
+    return {
+        "latitude": 5.345317,
+        "longitude": -4.024429,
+        "formatted_address": f"{address}, {city}"
+    }
 
 # ==================== PAYMENT (MOCKÉ) ====================
 
