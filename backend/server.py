@@ -20,8 +20,13 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Google Maps client
-gmaps = googlemaps.Client(key=os.environ.get('GOOGLE_MAPS_API_KEY', ''))
+# Google Maps client (optional)
+try:
+    gmaps_key = os.environ.get('GOOGLE_MAPS_API_KEY', '')
+    gmaps = googlemaps.Client(key=gmaps_key) if gmaps_key and gmaps_key != 'YOUR_GOOGLE_MAPS_KEY_HERE' else None
+except Exception as e:
+    gmaps = None
+    logging.warning(f"Google Maps client not initialized: {e}")
 
 # Create the main app
 app = FastAPI(title="K2 Immobilier API", version="1.0.0")
